@@ -8,7 +8,7 @@ The visual direction is macOS-inspired, with original EON branding: a dark viole
 
 Every push to `main`, or manual run from **Actions → Build and Publish EON OS**, starts a clean Debian live-build pipeline.
 
-On success, the workflow builds an amd64 hybrid live ISO, uploads it as a workflow artifact, and creates a GitHub prerelease with the ISO attached.
+On success, the workflow builds an amd64 hybrid live ISO, uploads it as a workflow artifact, and creates a GitHub prerelease with the ISO attached. The build explicitly selects Debian live-build mode and Debian mirrors so the Ubuntu runner does not accidentally use Ubuntu package repositories.
 
 The ISO is named `EON-OS-1.0-alpha-amd64.iso`.
 
