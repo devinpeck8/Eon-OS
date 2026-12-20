@@ -21,6 +21,7 @@ gvfs-backends
 lightdm
 lightdm-gtk-greeter
 plank
+rofi
 firefox-esr
 pavucontrol
 pipewire
