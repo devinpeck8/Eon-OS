@@ -1,0 +1,6 @@
+*.iso
+*.hybrid
+.binary/
+.chroot/
+.build/
+cache/
