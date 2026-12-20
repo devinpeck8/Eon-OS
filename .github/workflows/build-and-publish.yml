@@ -29,6 +29,9 @@ jobs:
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
             ca-certificates
 
+      - name: Prepare EON live-build hook
+        run: chmod +x config/hooks/normal/0100-eon-branding.hook.chroot
+
       - name: Configure Debian 13 live system
         run: |
           sudo lb config \
