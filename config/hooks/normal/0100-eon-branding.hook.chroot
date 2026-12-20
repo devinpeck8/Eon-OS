@@ -44,6 +44,26 @@ gtk-font-name=DejaVu Sans 10
 gtk-application-prefer-dark-theme=1
 EOF
 
+# EON Launchpad: searchable application launcher.
+cat > /usr/local/bin/eon-launcher <<'EOF'
+#!/bin/sh
+exec rofi -show drun -show-icons -theme-str 'window { width: 62%; } listview { columns: 4; lines: 3; } element { orientation: vertical; }'
+EOF
+chmod 0755 /usr/local/bin/eon-launcher
+
+cat > /usr/share/applications/eon-launcher.desktop <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=EON Launcher
+GenericName=Application Launcher
+Comment=Find and launch applications
+Exec=eon-launcher
+Icon=system-search
+Terminal=false
+Categories=Utility;
+EOF
+
 install -d /etc/skel/.config/autostart
 cat > /etc/skel/.config/autostart/plank.desktop <<'EOF'
 [Desktop Entry]
