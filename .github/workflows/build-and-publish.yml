@@ -1,0 +1,74 @@
+name: Build and Publish EON OS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: eon-os-iso-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Debian live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out EON OS
+        uses: actions/checkout@v4
+
+      - name: Install live-build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap xorriso squashfs-tools \
+            grub-pc-bin grub-efi-amd64-bin mtools dosfstools \
+            ca-certificates
+
+      - name: Configure Debian 13 live system
+        run: |
+          sudo lb config \
+            --distribution trixie \
+            --architectures amd64 \
+            --binary-images iso-hybrid \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --bootappend-live "boot=live components username=eon hostname=eon-os quiet splash"
+
+      - name: Build EON OS
+        run: |
+          sudo lb build
+          sudo mkdir -p dist
+          ISO="$(find . -maxdepth 1 -type f -name '*.iso' -printf '%f\n' | head -n 1)"
+          if [ -z "$ISO" ]; then
+            echo "ERROR: live-build completed but no ISO was found."
+            ls -lah
+            exit 1
+          fi
+          sudo cp "$ISO" dist/EON-OS-1.0-alpha-amd64.iso
+          sudo chown -R "$USER:$USER" dist
+          sha256sum dist/EON-OS-1.0-alpha-amd64.iso | tee dist/SHA256SUMS.txt
+          ls -lh dist
+
+      - name: Upload ISO build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EON-OS-1.0-alpha-amd64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish ISO on GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: eon-os-1.0-alpha-build-${{ github.run_number }}
+          name: EON OS 1.0 Alpha — Build ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            dist/EON-OS-1.0-alpha-amd64.iso
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
