@@ -1,0 +1,76 @@
+#!/bin/sh
+set -eu
+
+if [ -f /etc/os-release ]; then
+    sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="EON OS 1.0 Alpha (Debian 13)"/' /etc/os-release
+    sed -i 's/^NAME=.*/NAME="EON OS"/' /etc/os-release
+fi
+
+cat > /etc/issue <<'EOF'
+EON OS 1.0 Alpha — CAREENA live prototype
+Debian 13 • XFCE desktop
+
+EOF
+
+install -d /usr/share/backgrounds/eon
+cat > /usr/share/backgrounds/eon/eon-default.svg <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#080711"/>
+      <stop offset=".52" stop-color="#21113f"/>
+      <stop offset="1" stop-color="#080b20"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#9c6bff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#6d3cff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <ellipse cx="1430" cy="390" rx="690" ry="560" fill="url(#glow)"/>
+  <path d="M0 850 Q380 620 810 825 T1920 740 V1080 H0Z" fill="#120d2a" opacity=".92"/>
+  <path d="M0 940 Q480 730 970 905 T1920 830 V1080 H0Z" fill="#080b20"/>
+  <text x="150" y="470" fill="#fff" font-family="sans-serif" font-size="112" font-weight="600" letter-spacing="8">EON OS</text>
+  <text x="160" y="535" fill="#c9b7ff" font-family="sans-serif" font-size="30" letter-spacing="5">A DESKTOP OF YOUR OWN</text>
+</svg>
+SVG
+
+install -d /etc/skel/.config/gtk-3.0
+cat > /etc/skel/.config/gtk-3.0/settings.ini <<'EOF'
+[Settings]
+gtk-theme-name=Adwaita-dark
+gtk-icon-theme-name=Papirus-Dark
+gtk-font-name=DejaVu Sans 10
+gtk-application-prefer-dark-theme=1
+EOF
+
+install -d /etc/skel/.config/autostart
+cat > /etc/skel/.config/autostart/plank.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=EON Dock
+Comment=EON application dock
+Exec=plank
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+EOF
+
+install -d /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml
+cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-desktop" version="1.0">
+  <property name="backdrop" type="empty">
+    <property name="screen0" type="empty">
+      <property name="monitor0" type="empty">
+        <property name="workspace0" type="empty">
+          <property name="last-image" type="string" value="/usr/share/backgrounds/eon/eon-default.svg"/>
+          <property name="image-style" type="int" value="5"/>
+        </property>
+      </property>
+    </property>
+  </property>
+</channel>
+EOF
+
+systemctl enable NetworkManager.service || true
+exit 0
